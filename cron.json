@@ -1,0 +1,13 @@
+{
+  "jobs": [
+    { "command": "30 0 * * * /app/src/tools/jobs/mises-en-relation.sh" },
+    { "command": "*/15 * * * * /app/src/tools/jobs/create-account-structures.sh" },
+    { "command": "0 4 * * * /app/src/tools/jobs/update-disponibilite-sondage.sh" },
+    { "command": "0 7 * * * /app/src/tools/jobs/unset-token-modification-email.sh" },
+    { "command": "*/10 * * * * /app/src/tools/jobs/onboarding-candidats.sh" },
+    { "command": "0 0 * * * /app/src/tools/jobs/delete-cv-six-mois.sh" },
+    { "command": "15 0 * * * /app/src/tools/jobs/delete-inactive-accounts.sh" },
+    { "command": "0 3 * * * /app/src/tools/jobs/delete-inactive-candidats.sh" },
+    { "command": "0 3 * * * /app/src/tools/jobs/update-token-mot-de-passe.sh" }
+  ]
+}
