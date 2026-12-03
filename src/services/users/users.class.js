@@ -801,7 +801,7 @@ exports.Users = class Users extends Service {
       }
     });
 
-    // Monitoring clever
+    // Route de supervision (health check)
     app.get('/', (req, res) => {
       res.sendStatus(200);
     });
