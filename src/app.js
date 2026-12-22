@@ -62,6 +62,10 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use(favicon(path.join(__dirname, '../public', 'favicon.ico')));
 
+app.get('/.well-known/security.txt', (req, res) => {
+  res.type('text/plain').sendFile(path.join(__dirname, '../public/.well-known/security.txt'));
+});
+
 app.configure(express.rest());
 
 app.use((req, res, next) => {
