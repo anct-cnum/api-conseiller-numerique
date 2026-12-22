@@ -1,4 +1,4 @@
 Contact: mailto:security@incubateur.anct.gouv.fr
 Expires: 2027-12-01T00:00:00Z
 Preferred-Languages: fr, en
-Canonical: https://api-pilotage.conseiller-numerique.gouv.fr/.well-known/security.txt
+Canonical: https://api.conseiller-numerique.gouv.fr/.well-known/security.txt
