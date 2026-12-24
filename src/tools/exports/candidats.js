@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-const { ObjectID } = require('mongodb');
+const { ObjectId } = require('mongodb');
 const path = require('path');
 const fs = require('fs');
 const moment = require('moment');
@@ -59,8 +59,8 @@ execute(__filename, async ({ logger, db, exit }) => {
 
   miseEnrelations.forEach(miseEnrelation => {
     promises.push(new Promise(async resolve => {
-      let conseiller = await db.collection('conseillers').findOne({ _id: new ObjectID(miseEnrelation.conseiller.oid) });
-      let structure = await db.collection('structures').findOne({ _id: new ObjectID(miseEnrelation.structure.oid) });
+      let conseiller = await db.collection('conseillers').findOne({ _id: new ObjectId(miseEnrelation.conseiller.oid) });
+      let structure = await db.collection('structures').findOne({ _id: new ObjectId(miseEnrelation.structure.oid) });
       // Cherche le bon Coselec
       const coselec = utils.getCoselec(structure);
       file.write(`${moment(conseiller.createdAt).format('DD/MM/yyyy')};${miseEnrelation.dateRecrutement === null ? 'non renseignée' : moment(miseEnrelation.dateRecrutement).format('DD/MM/yyyy')};${conseiller.prenom};${conseiller.nom};${conseiller.aUneExperienceMedNum ? 'oui' : 'non'};${conseiller.telephone};${conseiller.email};${conseiller.codePostal};${conseiller.nomCommune};${conseiller.codeDepartement};${conseiller.estDiplomeMedNum ? 'oui' : 'non'};${conseiller.pix ? conseiller.pix.palier : ''};${structure.siret};${structure.idPG};${structure.nom};${structure.type};${structure.codePostal};${structure.codeCommune};${structure.codeDepartement};${structure.codeRegion};${structure?.contact?.prenom};${structure?.contact?.nom};${structure?.contact?.telephone};${structure?.contact?.email};${conseiller.idPG};${coselec.numero};${coselec.nombreConseillersCoselec};\n`);

@@ -1,4 +1,5 @@
-const MongoClient = require('mongodb').MongoClient;
+const { MongoClient } = require('mongodb');
+const { getDatabaseName } = require('./utils');
 const util = require('util');
 
 let explaining = false;
@@ -27,11 +28,9 @@ async function logExplain(client, event, requestId) {
 module.exports = function(app) {
   const connection = app.get('mongodb');
   const connectionOptions = {
-    useUnifiedTopology: true,
     monitorCommands: app.get('mongodb_monitor_commands'),
-    loggerLevel: app.get('mongodb_logger_level'),
   };
-  const database = connection.substr(connection.lastIndexOf('/') + 1);
+  const database = getDatabaseName(connection);
   const mongoClient = MongoClient.connect(connection, connectionOptions)
   .then(client => {
     const commandTimings = new Map();

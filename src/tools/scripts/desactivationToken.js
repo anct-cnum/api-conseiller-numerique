@@ -5,7 +5,7 @@ require('dotenv').config();
 
 const { execute } = require('../utils');
 const dayjs = require('dayjs');
-const { ObjectID } = require('mongodb');
+const { ObjectId } = require('mongodb');
 
 execute(__filename, async ({ db, logger, exit, Sentry }) => {
   logger.info('Désactivation du token de mot de passe oublié 28 jours après sa création...');
@@ -20,7 +20,7 @@ execute(__filename, async ({ db, logger, exit, Sentry }) => {
     promises.push(new Promise(async resolve => {
       try {
         await db.collection('users').updateOne(
-          { _id: new ObjectID(user._id) },
+          { _id: new ObjectId(user._id) },
           { $set: { 'token': null, 'tokenCreatedAt': null } }
         );
       } catch (error) {
