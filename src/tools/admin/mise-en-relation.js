@@ -2,6 +2,7 @@
 'use strict';
 
 const { execute } = require('../utils');
+const { getDatabaseName } = require('../../utils');
 const { program } = require('commander');
 const { DBRef } = require('mongodb');
 const configuration = require('@feathersjs/configuration');
@@ -12,7 +13,7 @@ program.parse(process.argv);
 execute(__filename, async ({ db, logger }) => {
   const app = feathers().configure(configuration());
   const connection = app.get('mongodb');
-  const database = connection.substr(connection.lastIndexOf('/') + 1);
+  const database = getDatabaseName(connection);
 
   const oneWeekAgo = new Date(new Date() - 60 * 60 * 24 * 7 * 1000);
 
@@ -158,8 +159,8 @@ execute(__filename, async ({ db, logger }) => {
 
       logger.info(
         `misesEnRelation Candidats,BULK,${s._id},${s.nom},${s.idPG},` +
-        `${result.ok},${result.nMatched},${result.nInserted},${result.nUpserted}` +
-        `,${result.nModified}`
+        `${result.ok},${result.matchedCount},${result.insertedCount},${result.upsertedCount}` +
+        `,${result.modifiedCount}`
       );
     }
   };
@@ -200,8 +201,8 @@ execute(__filename, async ({ db, logger }) => {
 
       logger.info(
         `misesEnRelation Conseillers,BULK,${s._id},${s.nom},${s.idPG},` +
-        `${result.ok},${result.nMatched},${result.nInserted},${result.nUpserted}` +
-        `,${result.nModified}`
+        `${result.ok},${result.matchedCount},${result.insertedCount},${result.upsertedCount}` +
+        `,${result.modifiedCount}`
       );
     }
   };

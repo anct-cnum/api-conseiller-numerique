@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 'use strict';
-const { ObjectID } = require('mongodb');
+const { ObjectId } = require('mongodb');
 const path = require('path');
 const fs = require('fs');
 
 const { execute } = require('../utils');
 
 execute(__filename, async ({ logger, db }) => {
-  const miseEnrelations = await db.collection('misesEnRelation').find({ 'structureObj._id': new ObjectID('xxx') }).toArray();
+  const miseEnrelations = await db.collection('misesEnRelation').find({ 'structureObj._id': new ObjectId('xxx') }).toArray();
   let promises = [];
 
   logger.info(`Generating CSV file...`);
@@ -20,7 +20,7 @@ execute(__filename, async ({ logger, db }) => {
   file.write('prenom;nom;email\n');
   miseEnrelations.forEach(miseEnrelation => {
     promises.push(new Promise(async resolve => {
-      let conseiller = await db.collection('conseillers').findOne({ _id: new ObjectID(miseEnrelation.conseiller.oid) });
+      let conseiller = await db.collection('conseillers').findOne({ _id: new ObjectId(miseEnrelation.conseiller.oid) });
       file.write(`${conseiller.prenom};${conseiller.nom};${conseiller.email}\n`);
       resolve();
     }));

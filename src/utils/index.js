@@ -49,5 +49,13 @@ const checkStructurePhase2 = statut => {
   return false;
 };
 
+/**
+ * Nom de la base de données à partir de l'URI de connexion,
+ * sans les paramètres éventuels (?replicaSet=...&authSource=...)
+ */
+const getDatabaseName = uri => {
+  const uriSansParametres = uri.split('?')[0];
+  return uriSansParametres.substring(uriSansParametres.lastIndexOf('/') + 1);
+};
 
-module.exports = { getCoselecPositif, getLastCoselec, getCoselec, checkStructurePhase2 };
+module.exports = { getCoselecPositif, getLastCoselec, getCoselec, checkStructurePhase2, getDatabaseName };

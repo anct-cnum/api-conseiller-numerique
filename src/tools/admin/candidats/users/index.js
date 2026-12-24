@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-const ObjectID = require('mongodb').ObjectID;
+const { ObjectId } = require('mongodb');
 const { program } = require('commander');
 
 const { v4: uuidv4 } = require('uuid');
@@ -78,7 +78,7 @@ execute(__filename, async ({ feathers, db, logger, exit, Sentry }) => {
   let usersCreatedCount = 0;
   let usersCreationErrorCount = 0;
 
-  const dbName = db.serverConfig.s.options.dbName;
+  const dbName = db.databaseName;
 
   if (!(!(!all && id) ^ !(all && !id))) {
     exit('Paramètres invalides. Veuillez précisez un id ou le paramètre all');
@@ -89,7 +89,7 @@ execute(__filename, async ({ feathers, db, logger, exit, Sentry }) => {
   }
 
   if (id) {
-    const _id = new ObjectID(id);
+    const _id = new ObjectId(id);
     const count = await db.collection('conseillers').countDocuments({ userCreated: true, _id: _id });
     if (count > 0) {
       exit('Un utilisateur existe déjà pour ce conseiller');

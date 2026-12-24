@@ -6,7 +6,7 @@ const createMailer = require('../../mailer');
 const Joi = require('joi');
 const { checkAuth } = require('../../common/utils/feathers.utils');
 const { v4: uuidv4 } = require('uuid');
-const { ObjectID } = require('mongodb');
+const { ObjectId } = require('mongodb');
 
 exports.Users = class Users extends Service {
   constructor(options, app) {
@@ -94,7 +94,7 @@ exports.Users = class Users extends Service {
           }
           try {
             await this.patch(idUser, { $set: { token: uuidv4(), tokenCreatedAt: new Date(), mailAModifier: nouveauEmail } });
-            const user = await db.collection('users').findOne({ _id: new ObjectID(idUser) });
+            const user = await db.collection('users').findOne({ _id: new ObjectId(idUser) });
             user.nouveauEmail = nouveauEmail;
             let mailer = createMailer(app, nouveauEmail);
             const emails = createEmails(db, mailer);
@@ -229,7 +229,7 @@ exports.Users = class Users extends Service {
           }
           try {
             await this.patch(idUser, { $set: { token: uuidv4(), tokenCreatedAt: new Date(), mailAModifier: nouveauEmail } });
-            const user = await db.collection('users').findOne({ _id: new ObjectID(idUser) });
+            const user = await db.collection('users').findOne({ _id: new ObjectId(idUser) });
             user.nouveauEmail = nouveauEmail;
             let mailer = createMailer(app, nouveauEmail);
             const emails = createEmails(db, mailer);
