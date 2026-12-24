@@ -7,7 +7,6 @@ const {
   canActivate,
   Role,
   authenticationFromRequest,
-  userIdFromRequestJwt,
   abort,
   csvFileResponse
 } = require('./feathers.utils');
@@ -57,18 +56,6 @@ describe('can activate route checks', () => {
     const req = {};
 
     expect(authenticationFromRequest(req)).toEqual({});
-  });
-
-  it('should get user id from request jwt', () => {
-    const userId = '1234567890';
-    const accessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwiaWF0IjoxNTE2MjM5MDIyfQ.L8i6g3PfcHlioHCCPURC9pmXT7gdJpx3kOoyAfNUwCc';
-    const req = {
-      feathers: {
-        authentication: { accessToken }
-      }
-    };
-
-    expect(userIdFromRequestJwt(req)).toEqual(userId);
   });
 
   it('should make an abort response', async () => {
