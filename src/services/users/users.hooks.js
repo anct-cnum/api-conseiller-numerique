@@ -2,7 +2,6 @@ const { authenticate } = require('@feathersjs/authentication').hooks;
 const checkPermissions = require('feathers-permissions');
 const { disallowExternal } = require('../../common/utils/feathers.utils');
 const { Forbidden } = require('@feathersjs/errors');
-const { jwtDecode } = require('jwt-decode');
 
 const {
   hashPassword, protect
@@ -12,85 +11,23 @@ const {
 module.exports = {
   before: {
     all: [],
-    find: [
-      disallowExternal,
-      authenticate('jwt'),
-      checkPermissions({
-        roles: ['admin'],
-        field: 'roles',
-      })
-    ],
+    find: [disallowExternal],
     get: [
       authenticate('jwt'),
       checkPermissions({
-        roles: ['admin', 'structure', 'prefet', 'conseiller', 'admin_coop', 'candidat', 'hub_coop', 'hub', 'coordinateur_coop'],
+        roles: ['candidat', 'conseiller'],
         field: 'roles',
       }),
       async context => {
-        //Restreindre les permissions : les users non admin ne peuvent voir que les informations les concernant
-        if (context.params.authentication !== undefined) {
-          const user = await getUserBytoken(context);
-          let rolesUserAllowed = user?.roles.filter(role => ['admin'].includes(role));
-          if (rolesUserAllowed.length < 1 && context.id.toString() !== user?._id.toString()) {
-            throw new Forbidden('Vous n\'avez pas l\'autorisation');
-          }
+        if (context.params.provider && context.id.toString() !== context.params.user?._id?.toString()) {
+          throw new Forbidden('Vous n\'avez pas l\'autorisation');
         }
       }
     ],
-    create: [
-      disallowExternal,
-      hashPassword('password'),
-      checkPermissions({
-        roles: ['admin'],
-        field: 'roles',
-      })
-    ],
-    update: [
-      disallowExternal,
-      hashPassword('password'),
-      authenticate('jwt'),
-      checkPermissions({
-        roles: ['admin', 'structure', 'prefet', 'conseiller', 'admin_coop', 'candidat', 'coordinateur_coop'],
-        field: 'roles',
-      }),
-      async context => {
-        //Restreindre les permissions : les users non admin ne peuvent mettre à jour que les informations les concernant
-        if (context.params.authentication !== undefined) {
-          const user = await getUserBytoken(context);
-          let rolesUserAllowed = user?.roles.filter(role => ['admin'].includes(role));
-          if (rolesUserAllowed.length < 1 && context.id.toString() !== user?._id.toString()) {
-            throw new Forbidden('Vous n\'avez pas l\'autorisation');
-          }
-        }
-      }
-    ],
-    patch: [
-      disallowExternal,
-      hashPassword('password'),
-      authenticate('jwt'),
-      checkPermissions({
-        roles: ['admin', 'structure', 'prefet', 'conseiller', 'admin_coop', 'candidat', 'coordinateur_coop'],
-        field: 'roles',
-      }),
-      async context => {
-        //Restreindre les permissions : les users non admin ne peuvent mettre à jour que les informations les concernant
-        if (context.params.authentication !== undefined) {
-          const user = await getUserBytoken(context);
-          let rolesUserAllowed = user?.roles.filter(role => ['admin'].includes(role));
-          if (rolesUserAllowed.length < 1 && context.id.toString() !== user?._id.toString()) {
-            throw new Forbidden('Vous n\'avez pas l\'autorisation');
-          }
-        }
-      }
-    ],
-    remove: [
-      disallowExternal,
-      authenticate('jwt'),
-      checkPermissions({
-        roles: ['admin'],
-        field: 'roles',
-      })
-    ],
+    create: [disallowExternal, hashPassword('password')],
+    update: [disallowExternal, hashPassword('password')],
+    patch: [disallowExternal, hashPassword('password')],
+    remove: [disallowExternal]
   },
 
   after: {
@@ -117,10 +54,3 @@ module.exports = {
     remove: []
   }
 };
-
-//Get User by Token
-function getUserBytoken(context) {
-  let userId = jwtDecode(context.params.authentication.accessToken).sub;
-  const user = context.app.service('users').get(userId);
-  return user;
-}

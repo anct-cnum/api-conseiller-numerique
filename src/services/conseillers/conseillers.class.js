@@ -235,10 +235,10 @@ exports.Conseillers = class Conseillers extends Service {
 
     app.get('/conseillers/:id/cv', checkAuth, async (req, res) => {
 
-      //Verification rôle candidat / structure / admin pour accéder au CV : si candidat alors il ne peut avoir accès qu'à son CV
+      //Verification rôle candidat / conseiller : il ne peut avoir accès qu'à son CV
       const userId = req.user._id;
       const user = await db.collection('users').findOne({ _id: new ObjectId(userId) });
-      if (!checkRoleCandidat(user, req) && !checkRoleConseiller(user, req) && !user?.roles.includes('structure') && !user?.roles.includes('admin')) {
+      if (!checkRoleCandidat(user, req) && !checkRoleConseiller(user, req)) {
         res.status(403).send(new Forbidden('User not authorized', {
           userId: userId
         }).toJSON());
@@ -309,7 +309,7 @@ exports.Conseillers = class Conseillers extends Service {
     });
 
     app.delete('/conseillers/:id/candidature', checkAuth, async (req, res) => {
-      const roles = ['admin', 'candidat'];
+      const roles = ['candidat'];
       let user;
       const actionUser = req.query.actionUser;
       const id = req.params.id;
@@ -362,12 +362,10 @@ exports.Conseillers = class Conseillers extends Service {
       }
       await verificationRoleUser(db, req, res)(roles).then(userIdentifier => {
         user = userIdentifier;
-        if (user.roles.includes('candidat')) {
-          if (user.entity.oid.toString() !== conseiller.data[0]._id.toString()) {
-            throw new Forbidden('Vous n\'avez pas l\'autorisation', {
-              id
-            }).toJSON();
-          }
+        if (user.entity.oid.toString() !== conseiller.data[0]._id.toString()) {
+          throw new Forbidden('Vous n\'avez pas l\'autorisation', {
+            id
+          }).toJSON();
         }
         return;
       }).then(() => {
@@ -525,7 +523,5 @@ exports.Conseillers = class Conseillers extends Service {
         res.send({ 'emailPro': conseiller.mailProAModifier.toLowerCase(), 'isEmailPro': true });
       }
     });
-
-
   }
 };
