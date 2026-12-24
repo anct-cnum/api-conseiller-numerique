@@ -2,7 +2,11 @@ const { authenticate } = require('@feathersjs/authentication').hooks;
 const search = require('feathers-mongodb-fuzzy-search');
 const { Forbidden } = require('@feathersjs/errors');
 const checkPermissions = require('feathers-permissions');
+const { disallowExternal } = require('../../common/utils/feathers.utils');
 const { ObjectID } = require('mongodb');
+
+const CHAMPS_CONSEILLER_EXPOSES = ['_id', 'idPG', 'nom', 'prenom', 'email', 'emailPro', 'telephone',
+  'dateDisponibilite', 'disponible', 'statut', 'sexe'];
 
 module.exports = {
   before: {
@@ -14,6 +18,7 @@ module.exports = {
       })
     ],
     find: [
+      disallowExternal,
       checkPermissions({
         roles: ['admin', 'structure', 'admin_coop', 'prefet', 'structure_coop', 'coordinateur_coop'],
         field: 'roles',
@@ -99,12 +104,14 @@ module.exports = {
       }
     ],
     create: [
+      disallowExternal,
       checkPermissions({
         roles: ['admin'],
         field: 'roles',
       })
     ],
     update: [
+      disallowExternal,
       checkPermissions({
         roles: ['admin', 'conseiller', 'admin_coop', 'structure_coop', 'coordinateur_coop', 'candidat'],
         field: 'roles',
@@ -119,6 +126,7 @@ module.exports = {
       }
     ],
     patch: [
+      disallowExternal,
       checkPermissions({
         roles: ['admin', 'conseiller', 'admin_coop', 'structure_coop', 'coordinateur_coop', 'candidat'],
         field: 'roles',
@@ -133,6 +141,7 @@ module.exports = {
       }
     ],
     remove: [
+      disallowExternal,
       checkPermissions({
         roles: ['admin'],
         field: 'roles',
@@ -259,6 +268,19 @@ module.exports = {
         });
         return await p;
       }
+    },
+    context => {
+      if (context.params.provider && context.result) {
+        const conseiller = context.result;
+        const resultat = Object.fromEntries(
+          CHAMPS_CONSEILLER_EXPOSES.filter(champ => champ in conseiller).map(champ => [champ, conseiller[champ]])
+        );
+        if (conseiller.cv) {
+          resultat.cv = { file: conseiller.cv.file, extension: conseiller.cv.extension };
+        }
+        context.result = resultat;
+      }
+      return context;
     }],
     create: [],
     update: [],

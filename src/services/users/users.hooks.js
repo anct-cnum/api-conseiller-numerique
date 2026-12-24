@@ -1,5 +1,6 @@
 const { authenticate } = require('@feathersjs/authentication').hooks;
 const checkPermissions = require('feathers-permissions');
+const { disallowExternal } = require('../../common/utils/feathers.utils');
 const { Forbidden } = require('@feathersjs/errors');
 const { jwtDecode } = require('jwt-decode');
 
@@ -12,6 +13,7 @@ module.exports = {
   before: {
     all: [],
     find: [
+      disallowExternal,
       authenticate('jwt'),
       checkPermissions({
         roles: ['admin'],
@@ -36,6 +38,7 @@ module.exports = {
       }
     ],
     create: [
+      disallowExternal,
       hashPassword('password'),
       checkPermissions({
         roles: ['admin'],
@@ -43,6 +46,7 @@ module.exports = {
       })
     ],
     update: [
+      disallowExternal,
       hashPassword('password'),
       authenticate('jwt'),
       checkPermissions({
@@ -61,6 +65,7 @@ module.exports = {
       }
     ],
     patch: [
+      disallowExternal,
       hashPassword('password'),
       authenticate('jwt'),
       checkPermissions({
@@ -79,6 +84,7 @@ module.exports = {
       }
     ],
     remove: [
+      disallowExternal,
       authenticate('jwt'),
       checkPermissions({
         roles: ['admin'],

@@ -1,4 +1,5 @@
-const { Forbidden, NotAuthenticated, Unprocessable, NotFound } = require('@feathersjs/errors');
+const { Forbidden, NotAuthenticated, Unprocessable, NotFound, MethodNotAllowed } = require('@feathersjs/errors');
+const { authenticate } = require('@feathersjs/express');
 
 const Role = {
   Admin: 'admin',
@@ -11,12 +12,14 @@ const Role = {
   Prefet: 'prefet',
 };
 
-const checkAuth = (req, res, next) => {
-  if (req.feathers?.authentication === undefined) {
-    res.status(401).send(new NotAuthenticated('User not authenticated'));
-    return;
+const checkAuth = authenticate('jwt');
+
+// Bloque les appels REST, les appels internes restent autorisés
+const disallowExternal = context => {
+  if (context.params.provider) {
+    throw new MethodNotAllowed(`Méthode ${context.method} non autorisée`);
   }
-  next();
+  return context;
 };
 
 const authenticationFromRequest = req => req.feathers?.authentication ?? {};
@@ -69,6 +72,7 @@ const canActivate = (...activationChecks) => Promise.all(activationChecks);
 module.exports = {
   Role,
   checkAuth,
+  disallowExternal,
   authenticationFromRequest,
   userIdFromRequestJwt,
   idSubordonne,

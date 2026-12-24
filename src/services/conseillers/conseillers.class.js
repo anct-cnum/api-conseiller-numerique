@@ -2,7 +2,6 @@ const { Service } = require('feathers-mongodb');
 const { NotFound, Conflict, GeneralError, Forbidden, BadRequest } = require('@feathersjs/errors');
 const { ObjectId } = require('mongodb');
 const logger = require('../../logger');
-const { jwtDecode } = require('jwt-decode');
 const { S3Client, DeleteObjectCommand, PutObjectCommand, GetObjectCommand } = require('@aws-sdk/client-s3');
 const multer = require('multer');
 const crypto = require('crypto');
@@ -83,7 +82,7 @@ exports.Conseillers = class Conseillers extends Service {
     app.post('/conseillers/cv', checkAuth, upload.single('file'), async (req, res) => {
 
       //Verification role candidat
-      let userId = jwtDecode(req.feathers.authentication?.accessToken)?.sub;
+      const userId = req.user._id;
       const candidatUser = await db.collection('users').findOne({ _id: new ObjectId(userId) });
 
       if (!candidatUser?.roles.includes('candidat') && !candidatUser?.roles.includes('conseiller')) {
@@ -205,7 +204,7 @@ exports.Conseillers = class Conseillers extends Service {
     });
 
     app.delete('/conseillers/:id/cv', checkAuth, async (req, res) => {
-      let userId = jwtDecode(req.feathers.authentication?.accessToken)?.sub;
+      const userId = req.user._id;
       const user = await db.collection('users').findOne({ _id: new ObjectId(userId) });
       if (!checkRoleCandidat(user, req) && !checkRoleConseiller(user, req)) {
         res.status(403).send(new Forbidden('User not authorized', {
@@ -237,7 +236,7 @@ exports.Conseillers = class Conseillers extends Service {
     app.get('/conseillers/:id/cv', checkAuth, async (req, res) => {
 
       //Verification rôle candidat / structure / admin pour accéder au CV : si candidat alors il ne peut avoir accès qu'à son CV
-      let userId = jwtDecode(req.feathers.authentication?.accessToken)?.sub;
+      const userId = req.user._id;
       const user = await db.collection('users').findOne({ _id: new ObjectId(userId) });
       if (!checkRoleCandidat(user, req) && !checkRoleConseiller(user, req) && !user?.roles.includes('structure') && !user?.roles.includes('admin')) {
         res.status(403).send(new Forbidden('User not authorized', {
@@ -309,7 +308,7 @@ exports.Conseillers = class Conseillers extends Service {
       });
     });
 
-    app.delete('/conseillers/:id/candidature', async (req, res) => {
+    app.delete('/conseillers/:id/candidature', checkAuth, async (req, res) => {
       const roles = ['admin', 'candidat'];
       let user;
       const actionUser = req.query.actionUser;
@@ -361,7 +360,7 @@ exports.Conseillers = class Conseillers extends Service {
         }).toJSON());
         return;
       }
-      await verificationRoleUser(db, jwtDecode, req, res)(roles).then(userIdentifier => {
+      await verificationRoleUser(db, req, res)(roles).then(userIdentifier => {
         user = userIdentifier;
         if (user.roles.includes('candidat')) {
           if (user.entity.oid.toString() !== conseiller.data[0]._id.toString()) {
@@ -408,8 +407,7 @@ exports.Conseillers = class Conseillers extends Service {
     });
 
     app.patch('/conseillers/update_disponibilite/:id', checkAuth, async (req, res) => {
-      const accessToken = req.feathers?.authentication?.accessToken;
-      const userId = jwtDecode(accessToken).sub;
+      const userId = req.user._id;
       const user = await db.collection('users').findOne({ _id: new ObjectId(userId) });
       const idConseiller = req.params.id;
       const { disponible } = req.body;

@@ -83,6 +83,11 @@ module.exports = {
         } catch (error) {
           throw new Error(error);
         }
+      },
+      context => {
+        const { _id, name, roles, entity } = context.result.user ?? {};
+        context.result.user = { _id, name, roles, entity };
+        return context;
       }
     ],
     update: [],

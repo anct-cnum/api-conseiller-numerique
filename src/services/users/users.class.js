@@ -21,6 +21,10 @@ exports.Users = class Users extends Service {
     const emails = createEmails(db, mailer, app);
 
     app.patch('/candidat/updateInfosCandidat/:id', checkAuth, async (req, res) => {
+      if (req.params.id !== req.user._id.toString()) {
+        res.status(403).send(new Forbidden('Vous n\'avez pas l\'autorisation').toJSON());
+        return;
+      }
       app.get('mongoClient').then(async db => {
         const nouveauEmail = req.body.email.toLowerCase();
         let { nom, prenom, telephone, dateDisponibilite, email } = req.body;
@@ -109,6 +113,10 @@ exports.Users = class Users extends Service {
     });
 
     app.patch('/conseiller/updateInfosConseiller/:id', checkAuth, async (req, res) => {
+      if (req.params.id !== req.user._id.toString()) {
+        res.status(403).send(new Forbidden('Vous n\'avez pas l\'autorisation').toJSON());
+        return;
+      }
       app.get('mongoClient').then(async db => {
         const nouveauEmail = req.body.email.toLowerCase();
         const nouveauEmailPro = req.body.emailPro?.toLowerCase();

@@ -4,7 +4,6 @@ const { NotFound, Conflict, NotAuthenticated, Forbidden } = require('@feathersjs
 const { S3Client, DeleteObjectCommand, GetObjectCommand } = require('@aws-sdk/client-s3');
 const dayjs = require('dayjs');
 const Joi = require('joi');
-const { jwtDecode } = require('jwt-decode');
 const createEmails = require('../../emails/emails');
 const createMailer = require('../../mailer');
 const { Role } = require('../../common/utils/feathers.utils');
@@ -68,14 +67,13 @@ const checkCvExistsS3 = app => async conseiller => {
   return await client.send(command);
 };
 
-const verificationRoleUser = (db, decode, req, res) => async roles => {
+const verificationRoleUser = (db, req, res) => async roles => {
   return new Promise(async resolve => {
-    const accessToken = req.feathers?.authentication?.accessToken;
-    if (req.feathers?.authentication === undefined) {
+    if (req.user === undefined) {
       res.status(401).send(new NotAuthenticated('User not authenticated'));
       return;
     }
-    let userId = decode(accessToken).sub;
+    const userId = req.user._id;
     const user = await db.collection('users').findOne({ _id: new ObjectId(userId) });
     if (roles.filter(role => user?.roles.includes(role)).length === 0) {
       res.status(403).send(new Forbidden('Vous n\'avez pas l\'autorisation', {
@@ -260,20 +258,6 @@ const checkFormulaire = body => {
 
 };
 
-const checkRoleAdmin = async (db, req, res) => {
-  return new Promise(async resolve => {
-    let userId = jwtDecode(req.feathers.authentication?.accessToken)?.sub;
-    const user = await db.collection('users').findOne({ _id: new ObjectId(userId) });
-    if (user?.roles.filter(role => ['admin'].includes(role)).length < 1) {
-      res.status(403).send(new Forbidden('User not authorized', {
-        userId
-      }).toJSON());
-      return;
-    }
-    resolve();
-  });
-};
-
 const candidatSupprimeEmailPix = (db, app) => async candidat => {
   const mailer = createMailer(app);
   const emails = createEmails(db, mailer, app, logger);
@@ -388,7 +372,6 @@ module.exports = {
   suppressionTotalCandidat,
   suppressionCv,
   checkFormulaire,
-  checkRoleAdmin,
   candidatSupprimeEmailPix,
   getConseillersByCoordinateurId,
   countCraConseiller,
