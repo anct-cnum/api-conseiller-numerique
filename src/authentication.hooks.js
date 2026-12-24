@@ -11,21 +11,19 @@ module.exports = {
     get: [],
     create: [
       async context => {
-        try {
-          const db = await context.app.get('mongoClient');
-          const isBlocked = await db.collection('users').countDocuments({
-            name: context.data.name.toLowerCase().trim(),
-            attempFail: 3,
-            lastAttemptFailDate: { $gt: new Date().getTime() - 600000
-            } });
-          if (isBlocked) {
-            context.error = new Forbidden('ERROR_ATTEMPT_LOGIN');
-            throw new Error(context);
-          }
+        if (context.data.strategy !== 'local') {
           return context;
-        } catch (error) {
-          throw new Error(error);
         }
+        const db = await context.app.get('mongoClient');
+        const isBlocked = await db.collection('users').countDocuments({
+          name: context.data.name.toLowerCase().trim(),
+          attemptFail: 3,
+          lastAttemptFailDate: { $gt: new Date(Date.now() - 600000) }
+        });
+        if (isBlocked) {
+          throw new Forbidden('ERROR_ATTEMPT_LOGIN', { attemptFail: 3 });
+        }
+        return context;
       }
     ],
     update: [],
