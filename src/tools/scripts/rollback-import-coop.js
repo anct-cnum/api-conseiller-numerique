@@ -12,24 +12,10 @@ program.option('-c, --idConseiller <idConseiller>', 'IdPG du conseiller', parseI
 program.option('-s, --idStructure <idStructure>', 'IdPG de la structure', parseInt);
 program.parse(process.argv);
 
-const configPG = {
-  user: process.env.PGUSER,
-  password: process.env.PGPASSWORD,
-  db: process.env.PGDATABASE,
-  port: process.env.PGPORT,
-  sslMode: process.env.PGSSLMODE,
-  host: process.env.PGHOST
-};
-
 execute(__filename, async ({ db, logger, Sentry, mattermost }) => {
 
   await new Promise(async (resolve, reject) => {
 
-    if (Object.values(configPG).includes(undefined)) {
-      logger.warn(`ATTENTION : les 6 vars d'env PG n'ont pas été configurées`);
-      reject();
-      return;
-    }
     const { idStructure, idConseiller } = program.opts();
 
     if ((~~idConseiller === 0) || (~~idStructure === 0)) {
@@ -93,7 +79,9 @@ execute(__filename, async ({ db, logger, Sentry, mattermost }) => {
       'entity.$id': conseiller._id
     });
     if (userCandidatAlreadyPresent !== null) {
-      await db.collection('users').deleteOne({ _id: userCoop._id });
+      if (userCoop !== null) {
+        await db.collection('users').deleteOne({ _id: userCoop._id });
+      }
       await db.collection('conseillers').updateOne({ _id: conseiller._id }, {
         $set: {
           userCreated: false,
